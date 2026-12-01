@@ -35,7 +35,6 @@
     font-size: 13px; padding: 7px 14px; border-radius: 999px; text-decoration: none;
     background: #fff; color: #111; font-weight: 500; white-space: nowrap;
   }
-  .btn.ghost { background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(6px); }
   .pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 36px; }
   .pagination button {
     font: inherit; font-size: 14px; padding: 8px 18px; border-radius: 8px; cursor: pointer;
@@ -51,7 +50,7 @@
 </head>
 <body>
   <h1>银河 E8 壁纸</h1>
-  <div class="sub">共 <span id="total">0</span> 张 · 8.2:1 超宽屏适配 · 点击右下角下载原图</div>
+  <div class="sub">共 <span id="total">0</span> 张 · 8.2:1 超宽屏适配 · 悬停图片可下载原图</div>
 
   <div id="list"></div>
 
@@ -61,13 +60,30 @@
     <button id="next" onclick="go(1)">下一页</button>
   </div>
 
+<script src="hidden.js"></script>
 <script src="wallpapers.js"></script>
 <script>
   const PAGE_SIZE = 20;
-  const FALLBACK_RATIO = 8.2;
   let page = 1;
 
-  document.getElementById('total').textContent = wallpapers.length;
+  /* 下架清单：hidden.js 里列出的 id 不会显示。文件不存在时自动忽略。 */
+  const HIDDEN = new Set(
+    (Array.isArray(window.hiddenWallpapers) ? window.hiddenWallpapers : [])
+      .map(String).filter(Boolean)
+  );
+
+  function idsOf(wp) {
+    const out = [];
+    [wp.download, wp.thumbnail].forEach(u => {
+      const m = String(u || '').match(/([A-Za-z0-9_-]+)\.[A-Za-z0-9]+(?:[?#]|$)/);
+      if (m) out.push(m[1]);
+    });
+    return out;
+  }
+
+  const ITEMS = wallpapers.filter(wp => !idsOf(wp).some(k => HIDDEN.has(k)));
+
+  document.getElementById('total').textContent = ITEMS.length;
 
   function card(wp, i) {
     const el = document.createElement('div');
@@ -92,24 +108,17 @@
     a.target = '_blank';
     a.rel = 'noopener';
 
-    const raw = document.createElement('a');
-    raw.className = 'btn ghost';
-    raw.href = wp.thumbnail;
-    raw.textContent = '查看';
-    raw.target = '_blank';
-    raw.rel = 'noopener';
-
-    bar.append(a, raw);
+    bar.append(a);
     el.append(img, bar);
     return el;
   }
 
   function render() {
-    const total = Math.ceil(wallpapers.length / PAGE_SIZE) || 1;
+    const total = Math.ceil(ITEMS.length / PAGE_SIZE) || 1;
     page = Math.min(Math.max(1, page), total);
 
     const frag = document.createDocumentFragment();
-    wallpapers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    ITEMS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
       .forEach((wp, i) => frag.appendChild(card(wp, (page - 1) * PAGE_SIZE + i)));
 
     const list = document.getElementById('list');
