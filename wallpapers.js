@@ -1,4 +1,6 @@
 const wallpapers = [
+  { thumbnail: 'thumbs/03572u81oYt7Q2fQqJXtyS.webp', download: 'https://pic1.imgdb.cn/i/03572u81oYt7Q2fQqJXtyS.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/03572uUSf1SQbOsRLMi9OP.webp', download: 'https://pic1.imgdb.cn/i/03572uUSf1SQbOsRLMi9OP.jpg', w: 1536, h: 188 },
   { thumbnail: 'thumbs/6846371b58cb8da5c83a9173.webp', download: 'https://pic1.imgdb.cn/item/6846371b58cb8da5c83a9173.jpg', w: 1536, h: 187 },
   { thumbnail: 'thumbs/6846371c58cb8da5c83a9178.webp', download: 'https://pic1.imgdb.cn/item/6846371c58cb8da5c83a9178.jpg', w: 1536, h: 187 },
   { thumbnail: 'thumbs/6846371d58cb8da5c83a917d.webp', download: 'https://pic1.imgdb.cn/item/6846371d58cb8da5c83a917d.jpg', w: 1536, h: 187 },
