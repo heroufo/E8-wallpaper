@@ -60,17 +60,27 @@
     <button id="next" onclick="go(1)">下一页</button>
   </div>
 
-<script src="hidden.js"></script>
 <script src="wallpapers.js"></script>
 <script>
   const PAGE_SIZE = 20;
   let page = 1;
+  let ITEMS = [];
 
-  /* 下架清单：hidden.js 里列出的 id 不会显示。文件不存在时自动忽略。 */
-  const HIDDEN = new Set(
-    (Array.isArray(window.hiddenWallpapers) ? window.hiddenWallpapers : [])
-      .map(String).filter(Boolean)
-  );
+  /* 下架清单：hidden.js 里列出的 id 不会显示。文件不存在时自动忽略。
+     加时间戳加载，绕过浏览器 max-age=600 的缓存，改完 hidden.js 刷新即生效。 */
+  function loadHidden() {
+    return new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = 'hidden.js?t=' + Date.now();
+      s.onload = () => resolve(
+        Array.isArray(window.hiddenWallpapers)
+          ? window.hiddenWallpapers.map(String).filter(Boolean)
+          : []
+      );
+      s.onerror = () => resolve([]);   // 没有这个文件也不影响
+      document.head.appendChild(s);
+    });
+  }
 
   function idsOf(wp) {
     const out = [];
@@ -81,9 +91,12 @@
     return out;
   }
 
-  const ITEMS = wallpapers.filter(wp => !idsOf(wp).some(k => HIDDEN.has(k)));
-
-  document.getElementById('total').textContent = ITEMS.length;
+  async function boot() {
+    const HIDDEN = new Set(await loadHidden());
+    ITEMS = wallpapers.filter(wp => !idsOf(wp).some(k => HIDDEN.has(k)));
+    document.getElementById('total').textContent = ITEMS.length;
+    render();
+  }
 
   function card(wp, i) {
     const el = document.createElement('div');
@@ -135,7 +148,7 @@
     render();
   }
 
-  render();
+  boot();
 </script>
 </body>
 </html>
