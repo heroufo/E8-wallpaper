@@ -1,92 +1,132 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>银河E8壁纸</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; }
-    h1 { text-align: center; }
-    .wallpaper { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
-    .wallpaper img { max-width: 100%; cursor: pointer; }
-    .download-link { display: none; margin-top: 8px; }
-    .pagination { text-align: center; margin-top: 30px; }
-    button { padding: 6px 12px; margin: 0 5px; }
-  </style>
-
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-R4Q331MGH6"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-R4Q331MGH6');
-</script>
-  
-</head>  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>银河E8壁纸下载 · 8.2:1 超宽屏壁纸</title>
+<meta name="description" content="银河 E8 中控超宽屏壁纸合集，7680×937 原图免费下载，持续更新。">
+<meta name="theme-color" content="#111111">
+<style>
+  :root { --line: #2a2a2a; --bg: #111; --fg: #eee; --muted: #888; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px;
+    background: var(--bg); color: var(--fg); line-height: 1.5;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  #list { display: flex; flex-direction: column; gap: 18px; }
+  .card {
+    position: relative; border-radius: 10px; overflow: hidden;
+    background: #1c1c1c;
+  }
+  .card img {
+    display: block; width: 100%; height: auto; aspect-ratio: 8.2 / 1;
+    background: #1c1c1c; object-fit: cover;
+  }
+  .card .bar {
+    position: absolute; inset: auto 0 0 0; display: flex; justify-content: flex-end;
+    gap: 8px; padding: 10px; opacity: 0; transition: opacity .18s;
+    background: linear-gradient(transparent, rgba(0,0,0,.72));
+  }
+  .card:hover .bar, .card:focus-within .bar { opacity: 1; }
+  .btn {
+    font-size: 13px; padding: 7px 14px; border-radius: 999px; text-decoration: none;
+    background: #fff; color: #111; font-weight: 500; white-space: nowrap;
+  }
+  .btn.ghost { background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(6px); }
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 36px; }
+  .pagination button {
+    font: inherit; font-size: 14px; padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    background: #222; color: var(--fg); border: 1px solid var(--line);
+  }
+  .pagination button:disabled { opacity: .35; cursor: default; }
+  #info { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .card .bar { opacity: 1; }
+    .btn { font-size: 12px; padding: 6px 12px; }
+  }
+</style>
+</head>
 <body>
-  <h1>银河E8壁纸下载，点击壁纸下载原图</h1>
-  <div id="wallpaper-list"></div>
+  <h1>银河 E8 壁纸</h1>
+  <div class="sub">共 <span id="total">0</span> 张 · 8.2:1 超宽屏适配 · 点击右下角下载原图</div>
+
+  <div id="list"></div>
+
   <div class="pagination">
-    <button onclick="prevPage()">上一页</button>
-    <span id="page-info"></span>
-    <button onclick="nextPage()">下一页</button>
+    <button id="prev" onclick="go(-1)">上一页</button>
+    <span id="info"></span>
+    <button id="next" onclick="go(1)">下一页</button>
   </div>
 
-  <script src="wallpapers.js"></script>
-  <script>
-    let currentPage = 1;
-    const pageSize = 30;
+<script src="wallpapers.js"></script>
+<script>
+  const PAGE_SIZE = 20;
+  const FALLBACK_RATIO = 8.2;
+  let page = 1;
 
-    function renderWallpapers() {
-      const list = document.getElementById('wallpaper-list');
-      list.innerHTML = '';
+  document.getElementById('total').textContent = wallpapers.length;
 
-      const start = (currentPage - 1) * pageSize;
-      const end = start + pageSize;
-      const pageWallpapers = wallpapers.slice(start, end);
+  function card(wp, i) {
+    const el = document.createElement('div');
+    el.className = 'card';
 
-      pageWallpapers.forEach(wp => {
-        const div = document.createElement('div');
-        div.className = 'wallpaper';
+    const img = document.createElement('img');
+    img.src = wp.thumbnail;
+    img.alt = wp.title || `银河E8壁纸 ${i + 1}`;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = wp.w || 1536;
+    img.height = wp.h || 187;
+    img.style.aspectRatio = `${wp.w || 1536} / ${wp.h || 187}`;
 
-        const img = document.createElement('img');
-        img.src = wp.thumbnail;
-        img.onclick = () => {
-          const link = div.querySelector('.download-link');
-          link.style.display = link.style.display === 'none' ? 'block' : 'none';
-        };
+    const bar = document.createElement('div');
+    bar.className = 'bar';
 
-        const link = document.createElement('a');
-        link.href = wp.download;
-        link.innerText = '点击下载原图';
-        link.target = '_blank';
-        link.className = 'download-link';
+    const a = document.createElement('a');
+    a.className = 'btn';
+    a.href = wp.download;
+    a.textContent = '下载原图';
+    a.target = '_blank';
+    a.rel = 'noopener';
 
-        div.appendChild(img);
-        div.appendChild(link);
-        list.appendChild(div);
-      });
+    const raw = document.createElement('a');
+    raw.className = 'btn ghost';
+    raw.href = wp.thumbnail;
+    raw.textContent = '查看';
+    raw.target = '_blank';
+    raw.rel = 'noopener';
 
-      document.getElementById('page-info').innerText =
-        `第 ${currentPage} 页，共 ${Math.ceil(wallpapers.length / pageSize)} 页`;
-    }
+    bar.append(a, raw);
+    el.append(img, bar);
+    return el;
+  }
 
-    function nextPage() {
-      if (currentPage * pageSize < wallpapers.length) {
-        currentPage++;
-        renderWallpapers();
-      }
-    }
+  function render() {
+    const total = Math.ceil(wallpapers.length / PAGE_SIZE) || 1;
+    page = Math.min(Math.max(1, page), total);
 
-    function prevPage() {
-      if (currentPage > 1) {
-        currentPage--;
-        renderWallpapers();
-      }
-    }
+    const frag = document.createDocumentFragment();
+    wallpapers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+      .forEach((wp, i) => frag.appendChild(card(wp, (page - 1) * PAGE_SIZE + i)));
 
-    renderWallpapers();
-  </script>
+    const list = document.getElementById('list');
+    list.replaceChildren(frag);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    document.getElementById('info').textContent = `${page} / ${total}`;
+    document.getElementById('prev').disabled = page === 1;
+    document.getElementById('next').disabled = page === total;
+  }
+
+  function go(step) {
+    page += step;
+    render();
+  }
+
+  render();
+</script>
 </body>
 </html>
