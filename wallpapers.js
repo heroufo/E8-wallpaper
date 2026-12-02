@@ -1,4 +1,11 @@
 const wallpapers = [
+  { thumbnail: 'thumbs/0357U5bZ0v0baGwPTtWdTS.webp', download: 'https://pic1.imgdb.cn/i/0357U5bZ0v0baGwPTtWdTS.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/0357U5bbpxKgfXJ3gXvlUl.webp', download: 'https://pic1.imgdb.cn/i/0357U5bbpxKgfXJ3gXvlUl.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/0357U67Jib8QItCvGYijyR.webp', download: 'https://pic1.imgdb.cn/i/0357U67Jib8QItCvGYijyR.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/0357U67gEnJVf5Ch3h3Syb.webp', download: 'https://pic1.imgdb.cn/i/0357U67gEnJVf5Ch3h3Syb.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/0357U67woD6xLOlbSxjbGc.webp', download: 'https://pic1.imgdb.cn/i/0357U67woD6xLOlbSxjbGc.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/0357U693d95Hvh2188yVCC.webp', download: 'https://pic1.imgdb.cn/i/0357U693d95Hvh2188yVCC.jpg', w: 1536, h: 187 },
+  { thumbnail: 'thumbs/0357U69OyhjHa6sIVhU1oO.webp', download: 'https://pic1.imgdb.cn/i/0357U69OyhjHa6sIVhU1oO.jpg', w: 1536, h: 187 },
   { thumbnail: 'thumbs/03572u81oYt7Q2fQqJXtyS.webp', download: 'https://pic1.imgdb.cn/i/03572u81oYt7Q2fQqJXtyS.jpg', w: 1536, h: 187 },
   { thumbnail: 'thumbs/03572uUSf1SQbOsRLMi9OP.webp', download: 'https://pic1.imgdb.cn/i/03572uUSf1SQbOsRLMi9OP.jpg', w: 1536, h: 188 },
   { thumbnail: 'thumbs/6846371b58cb8da5c83a9173.webp', download: 'https://pic1.imgdb.cn/item/6846371b58cb8da5c83a9173.jpg', w: 1536, h: 187 },
