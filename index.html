@@ -10,7 +10,7 @@
 /* 版本自愈：GitHub Pages 会给页面加 max-age=600 缓存，改完可能看不到。
    这里每次打开都去取 build.txt（不缓存），版本号不一致就带 ?v= 自动重载一次。 */
 (function () {
-  var BUILD = '20261201-1640';          // 每次改本文件，记得同步改 build.txt
+  var BUILD = '20261202-0945';          // 每次改本文件，记得同步改 build.txt
   if (location.search.indexOf('v=') >= 0) return;   // 已经重载过了，避免死循环
   fetch('build.txt?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.text() : ''; })
@@ -52,16 +52,27 @@
     font-size: 13px; padding: 7px 14px; border-radius: 999px; text-decoration: none;
     background: #fff; color: #111; font-weight: 500; white-space: nowrap;
   }
-  .pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 36px; }
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
   .pagination button {
     font: inherit; font-size: 14px; padding: 8px 18px; border-radius: 8px; cursor: pointer;
     background: #222; color: var(--fg); border: 1px solid var(--line);
   }
   .pagination button:disabled { opacity: .35; cursor: default; }
-  #info { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pages { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .pages button {
+    min-width: 40px; padding: 8px 10px; background: #1b1b1b; color: #bbb;
+    font-variant-numeric: tabular-nums;
+  }
+  .pages button:hover:not(.on) { background: #2a2a2a; color: #fff; }
+  .pages button.on { background: #fff; color: #111; border-color: #fff; font-weight: 600; cursor: default; }
+  .pages .gap { color: #555; padding: 0 3px; user-select: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 640px) {
     .card .bar { opacity: 1; }
     .btn { font-size: 12px; padding: 6px 12px; }
+    .pagination { gap: 8px; }
+    .pagination button { font-size: 13px; padding: 7px 12px; }
+    .pages button { min-width: 34px; padding: 7px 8px; }
   }
 </style>
 </head>
@@ -72,9 +83,10 @@
   <div id="list"></div>
 
   <div class="pagination">
-    <button id="prev" onclick="go(-1)">上一页</button>
-    <span id="info"></span>
-    <button id="next" onclick="go(1)">下一页</button>
+    <button id="prev" type="button">上一页</button>
+    <nav class="pages" id="pages" aria-label="页码"></nav>
+    <button id="next" type="button">下一页</button>
+    <span id="info" class="sr" aria-live="polite"></span>
   </div>
 
 <script src="wallpapers.js"></script>
@@ -155,15 +167,63 @@
     list.replaceChildren(frag);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    document.getElementById('info').textContent = `${page} / ${total}`;
+    document.getElementById('info').textContent = `第 ${page} 页，共 ${total} 页`;
     document.getElementById('prev').disabled = page === 1;
     document.getElementById('next').disabled = page === total;
+    renderPages(total);
+  }
+
+  /* 页码列表：≤9 页全显示；多了就留首末和当前附近，中间用 … 折叠 */
+  function pageList(cur, total) {
+    if (total <= 9) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const keep = new Set([1, total, cur, cur - 1, cur + 1]);
+    if (cur <= 4) [2, 3, 4, 5].forEach(n => keep.add(n));
+    if (cur >= total - 3) [total - 1, total - 2, total - 3, total - 4].forEach(n => keep.add(n));
+
+    const nums = [...keep].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+    const out = [];
+    nums.forEach((n, i) => {
+      if (i && n - nums[i - 1] > 1) out.push('…');
+      out.push(n);
+    });
+    return out;
+  }
+
+  function renderPages(total) {
+    const box = document.getElementById('pages');
+    const frag = document.createDocumentFragment();
+
+    pageList(page, total).forEach(n => {
+      if (n === '…') {
+        const s = document.createElement('span');
+        s.className = 'gap';
+        s.textContent = '…';
+        frag.appendChild(s);
+        return;
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = n;
+      if (n === page) {
+        b.className = 'on';
+        b.setAttribute('aria-current', 'page');
+      }
+      b.addEventListener('click', () => { if (n !== page) { page = n; render(); } });
+      frag.appendChild(b);
+    });
+
+    box.replaceChildren(frag);
   }
 
   function go(step) {
     page += step;
     render();
   }
+
+  document.getElementById('prev').addEventListener('click', () => go(-1));
+  document.getElementById('next').addEventListener('click', () => go(1));
 
   boot();
 </script>
